@@ -40,7 +40,11 @@ starts() {
     install $screen > /dev/null
     Xvfb :9 -nolisten local -screen 0 1000x760x24 > /dev/null 2>&1 &
     export DISPLAY=:9
-    sleep 2
+    for second in $(seq 30); do
+        xwininfo -root > /dev/null 2>&1 && break
+        sleep 1
+    done
+    xwininfo -root > /dev/null 2>&1 || { echo "the test's own screen did not start"; exit 1; }
     "$1/viib-app" &
     app=$!
     colours=0
