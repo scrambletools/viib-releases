@@ -1,0 +1,66 @@
+name: Install tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: install-tests
+
+jobs:
+  linux:
+    name: ${{ matrix.system }} on ${{ matrix.runner == 'ubuntu-24.04' && 'x86-64' || 'ARM64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        system: ['ubuntu:22.04', 'ubuntu:26.04', 'debian:12', 'debian:13', 'fedora:latest', 'archlinux:latest']
+        exclude:
+          # Arch has no official image for ARM64, and Debian 12 there cannot draw the app without a graphics card.
+          - { runner: ubuntu-24.04-arm, system: 'archlinux:latest' }
+          - { runner: ubuntu-24.04-arm, system: 'debian:12' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./linux.sh "$SYSTEM" results
+        env:
+          SYSTEM: ${{ matrix.system }}
+      - if: ${{ !cancelled() }}
+        id: results
+        run: |
+          echo "name=$(echo "$SYSTEM-$RUNNER_ARCH" | tr : -)" >> "$GITHUB_OUTPUT"
+        env:
+          SYSTEM: ${{ matrix.system }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.results.outputs.name }}
+          path: results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  windows:
+    name: Windows on ${{ matrix.runner == 'windows-2025' && 'x64' || 'ARM64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: .\windows.ps1 -Results results
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.runner }}
+          path: results
+          if-no-files-found: ignore
+          retention-days: 14
