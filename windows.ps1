@@ -106,6 +106,17 @@ function Stop-App([string]$Folder) {
         $process.WaitForExit(10000) | Out-Null
     }
 }
+# Windows can hold on to a program's file for a moment after it ends.
+function Remove-Folder([string]$Folder) {
+    foreach ($attempt in 1..15) {
+        try { Remove-Item -Recurse -Force $Folder; return }
+        catch {
+            if ($attempt -eq 15) { throw }
+            Write-Host "still in use: $($_.Exception.Message)"
+            Start-Sleep 2
+        }
+    }
+}
 function Assert-Draws([string]$Folder, [string]$Picture) {
     Add-WindowPictures
     $colours = 0
@@ -142,7 +153,7 @@ function Test-Zip($Listed) {
             Assert-Draws $folder "$Results\zip.png"
         } finally { Stop-App $folder }
         Enter-Step "it can be removed"
-        Remove-Item -Recurse -Force $folder
+        Remove-Folder $folder
     }
 }
 

@@ -53,9 +53,12 @@ try() {
     if "$engine" run --rm --platform "linux/$(echo "$machine" | sed s/x86_64/amd64/)" -v "$PWD/linux-inside.sh:/inside.sh:ro" \
         -v "$files:/files:ro" -v "$results:/results" ${ENGINE_OPTIONS:-} "docker.io/library/$system" \
         sh /inside.sh "$1" "$2" > "$log" 2>&1; then
+        echo "::group::$2"
+        cat "$log"
+        echo "::endgroup::"
         say "$2" "passed"
     else
-        tail -40 "$log"
+        cat "$log"
         fail "$2" "at \"$(sed -n 's/^== //p' "$log" | tail -1)\""
     fi
 }
