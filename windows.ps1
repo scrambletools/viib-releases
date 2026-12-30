@@ -41,7 +41,7 @@ function Enter-Step([string]$Name) {
 
 # $true when the file is there and $false when the site has none; anything else is an error.
 function Get-File([string]$Address, [string]$To) {
-    $code = & $curl -sSL --retry 3 -o $To -w "%{http_code}" $Address
+    $code = & $curl -sSL --connect-timeout 20 --max-time 300 --retry 3 -o $To -w "%{http_code}" $Address
     if ($LASTEXITCODE -ne 0) { throw "$Address could not be reached" }
     if ($code -eq "200") { return $true }
     Remove-Item $To -ErrorAction SilentlyContinue

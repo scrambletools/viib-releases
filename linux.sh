@@ -39,10 +39,11 @@ fail() {
 
 # Answers 0 when the file is there and 1 when the site has none, and ends the test on anything else.
 fetch() {
-    code=$(curl -sSL --retry 3 -o "$2" -w '%{http_code}' "$1")
+    code=$(curl -sSL --connect-timeout 20 --max-time 300 --retry 3 -o "$2" -w '%{http_code}' "$1")
     case "$code" in
         200) ;;
         404) rm -f "$2"; return 1 ;;
+        000) echo "::error title=No connection on $title::$1 could not be reached"; exit 1 ;;
         *) echo "$1 answered $code" >&2; exit 1 ;;
     esac
 }
