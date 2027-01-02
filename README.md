@@ -16,11 +16,17 @@ Intel.
 
 ## Publishing
 
-The owner starts Actions, Publish, with the version, the number of the finished
-build and a code from an authenticator app. Nothing is published without the
-code. The environment `release` holds the two secrets it needs:
-`RELEASE_APPROVAL_KEY`, the setup key in the authenticator app, and
-`BUILDS_TOKEN`, which can only read the builds.
+A version is published only after the owner has approved it by name:
+
+```sh
+TRY=1 ./release.sh VERSION BUILD SHA256SUMS
+./release.sh VERSION BUILD SHA256SUMS
+```
+
+`BUILD` is the number of the finished build and `SHA256SUMS` the list of the
+files that were checked. The script stops if the build is not the one of the
+version's tag, or if any file differs. With `TRY=1` it does all of that and
+publishes nothing. A published release cannot be changed.
 
 ## Install tests
 
