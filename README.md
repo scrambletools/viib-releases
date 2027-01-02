@@ -16,23 +16,32 @@ Intel.
 
 ## Publishing
 
-A version is published only after the owner has approved it by name:
+Only the owner publishes a version, in three steps:
 
-```sh
-TRY=1 ./release.sh VERSION BUILD SHA256SUMS
-./release.sh VERSION BUILD SHA256SUMS
-```
+1. `draft.sh` puts the files of a finished build in a draft release. It stops
+   if the build is not the one of the version's tag, if a file differs from
+   those that were checked, or if the version has a release or a draft already.
 
-`BUILD` is the number of the finished build and `SHA256SUMS` the list of the
-files that were checked. The script stops if the build is not the one of the
-version's tag, or if any file differs. With `TRY=1` it does all of that and
-publishes nothing. A published release cannot be changed.
+   ```sh
+   TRY=1 ./draft.sh VERSION BUILD SHA256SUMS NOTES
+   ./draft.sh VERSION BUILD SHA256SUMS NOTES
+   ```
+
+   `BUILD` is the number of the build, `SHA256SUMS` the list of the checked
+   files and `NOTES` a file with the release's text. With `TRY=1` it checks
+   everything and makes no draft.
+2. The draft is checked again and marked as ready. From then on it stays as it
+   is, and nothing is pushed here, because the next step refuses a release that
+   has changed.
+3. The owner presses Publish on the Scramble Tools admin site and enters a code.
+
+A published release cannot be changed. A mistake needs a new version.
 
 ## Install tests
 
 These tests install [viib](https://viib.run) the way people do, on clean
-computers, and check that it works. Everything tested is downloaded
-from viib.run.
+computers, and check that it works. Everything tested is what viib.run offers
+on that day, which can be older than the newest release here.
 
 To run them: Actions, Install tests, Run workflow.
 
