@@ -39,8 +39,15 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: '{windows,macos}'
-          path: build
+          name: windows
+          path: build/windows
+          repository: scrambletools/viib
+          run-id: ${{ inputs.run }}
+          github-token: ${{ secrets.BUILDS_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: build/macos
           repository: scrambletools/viib
           run-id: ${{ inputs.run }}
           github-token: ${{ secrets.BUILDS_TOKEN }}
