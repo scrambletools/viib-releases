@@ -1,8 +1,32 @@
-# viib install tests
+# viib releases
+
+Finished releases of [viib](https://viib.run) for Windows and Mac. There is no
+viib code here.
+
+| File | For |
+|---|---|
+| `viib-VERSION-windows-x86_64.msix`, `viib-VERSION-windows-arm64.msix` | Windows, as a package |
+| `viib-VERSION-windows-x86_64.zip`, `viib-VERSION-windows-arm64.zip` | Windows, the app and the `viib` command |
+| `viib-VERSION-macos.zip` | Mac, the app |
+| `viib-command-VERSION-...` | the `viib` command alone |
+| `SHA256SUMS` | the hashes of all of them |
+
+`x86_64` is for Intel and AMD processors. The Mac app is for Apple silicon and
+Intel.
+
+## Publishing
+
+The owner starts Actions, Publish, with the version, the number of the finished
+build and a code from an authenticator app. Nothing is published without the
+code. The environment `release` holds the two secrets it needs:
+`RELEASE_APPROVAL_KEY`, the setup key in the authenticator app, and
+`BUILDS_TOKEN`, which can only read the builds.
+
+## Install tests
 
 These tests install [viib](https://viib.run) the way people do, on clean
-computers, and check that it works. There is no viib code here: everything
-tested is downloaded from viib.run.
+computers, and check that it works. Everything tested is downloaded
+from viib.run.
 
 To run them: Actions, Install tests, Run workflow.
 
